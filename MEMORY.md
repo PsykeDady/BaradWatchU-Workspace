@@ -3,6 +3,7 @@ Legend: ✅ implemented+verified · 🟡 implemented, runtime unverified · ⏳ 
 
 ## 0. Workspace / rules
 - Root `BaradWatchU/` = workspace git repo (tracks MEMORY/REQUIREMENTS/.idea). Child repos (independent, CamelCase): `BaradWatchU-Client/`, `BaradWatchU-Server/`. Root-only files: AGENTS.md, MEMORY.md, REQUIREMENTS.md, catalogo-requisiti-proposto.md.
+- Operator request (2027-01-02): when working on Client branch `main`, warn that every push triggers the autobuild (`packages.yml`); repeat it next to any suggested `git push`.
 - Git read-only for agent (give operator the commands). README.md (EN) ≡ LEGGIMI.md (IT), keep Tolkien subtitles.
 - Client = reference for shared contracts (report JSON, PDF, catalog, locales, installer UX). Server never audits itself; only requests/receives/displays Client reports.
 - State 2026-11-25: Client HEAD `a91b16c`, Server HEAD `1711f5f` (UX + translation fix + Windows fixes committed). Uncommitted in both: GPL license change (§9).
