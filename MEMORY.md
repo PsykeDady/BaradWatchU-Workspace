@@ -3,7 +3,7 @@ Legend: ✅ implemented+verified · 🟡 implemented, runtime unverified · ⏳ 
 
 ## 0. Workspace / rules
 - Root `BaradWatchU/` = workspace git repo (tracks MEMORY/REQUIREMENTS/.idea). Child repos (independent, CamelCase): `BaradWatchU-Client/`, `BaradWatchU-Server/`. Root-only files: AGENTS.md, MEMORY.md, REQUIREMENTS.md, catalogo-requisiti-proposto.md.
-- Operator request (2027-01-02): when working on Client branch `main`, warn that every push triggers the autobuild (`packages.yml`); repeat it next to any suggested `git push`.
+- Client autobuild (`packages.yml`) runs ONLY on version tags (on `main`, = Cargo version) or by hand; plain pushes build nothing (operator 2027-01-02, replaces the earlier build on every `main` push). Warn next to any suggested tag push; push `main` with or before the tag.
 - Git read-only for agent (give operator the commands). README.md (EN) ≡ LEGGIMI.md (IT), keep Tolkien subtitles.
 - Client = reference for shared contracts (report JSON, PDF, catalog, locales, installer UX). Server never audits itself; only requests/receives/displays Client reports.
 - State 2026-11-25: Client HEAD `a91b16c`, Server HEAD `1711f5f` (UX + translation fix + Windows fixes committed). Uncommitted in both: GPL license change (§9).
@@ -117,7 +117,7 @@ Legend: ✅ implemented+verified · 🟡 implemented, runtime unverified · ⏳ 
 - **Client macOS `install-macos.sh`**: bash 3.2, creates `BaradWatchU.app` (/Applications or ~/Applications), tray LaunchAgent `io.baradwatchu.tray`, service LaunchDaemon `io.baradwatchu.agent` via `install-service.sh`.
 - **Server `install.sh`**: default `/usr/local`, sudo after unprivileged build, Client-style lifecycle (exact exe, SIGTERM); never writes auth config.
 
-- **Client packages + CI** (2027-01-02, uncommitted; model = AQTRunCat): `packaging/build-package.sh payload|deb|rpm|arch|appimage|install-test|source-test OUT` (containers only, commands in its header), recipes `packaging/{debian,rpm,arch}`, `.github/workflows/packages.yml` (main/dispatch; tag = Cargo version ⇒ draft release; + `windows-setup` via `install.ps1 -Package`).
+- **Client packages + CI** (2027-01-02, uncommitted; model = AQTRunCat): `packaging/build-package.sh payload|deb|rpm|arch|appimage|install-test|source-test OUT` (containers only, commands in its header), recipes `packaging/{debian,rpm,arch}`, `.github/workflows/packages.yml` (tag = Cargo version ⇒ draft release; dispatch on main = artifacts only; + `windows-setup` via `install.ps1 -Package`).
   - Payload compiled ONCE (node:20-bookworm, glibc 2.36, rustup pinned) by running `install.sh` into a temp prefix, then packaged byte-identical ⇒ one agent SHA per machine type for all distros (Server compares it; x86_64 ≠ aarch64). Never strip / mangle shebangs. Version only in Cargo.toml (recipes templated).
   - ARM (`aarch64`): native GitHub runner `ubuntu-24.04-arm`, no Arch. Here only `cargo check --tests` for the target ✅; packages never built/run on ARM.
   - AppImage (`packaging/appimage/apprun.c`; no args = tray, `agent ARGS` = agent) = per-user install, no service/remote; only host libc+libgcc_s. Each start mounts elsewhere ⇒ never persist or compare `current_exe()` alone: autostart uses `$APPIMAGE` (`persistent_executable`, tray linux.rs), dashboard session reuse/quit use `same_appimage_program` (dashboard.rs); both only if the exe is inside `$APPDIR`.
